@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>challenge2</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Logic Gate</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom Retro Font */
+        @import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+
+        /* Retro Terminal Styles */
+        body {
+            background-color: #1a1a1a;
+            color: #ff66cc; /* Bright purple-pink glow */
+            font-family: 'VT323', monospace;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .terminal-screen {
+            background-color: #000000;
+            border: 4px solid #ff66cc;
+            box-shadow: 0 0 20px rgba(255, 102, 204, 0.7), inset 0 0 10px rgba(255, 102, 204, 0.4);
+            max-width: 900px;
+            margin: 40px auto;
+            min-height: 500px;
+            padding: 30px;
+            position: relative;
+        }
+
+        /* CRT Scanlines Effect (pure CSS) */
+        .terminal-screen::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), 
+                        linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(255, 102, 204, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 1;
+            background-size: 100% 4px, 3px 100%;
+            pointer-events: none;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            text-shadow: 0 0 8px #ff66cc;
+            margin-bottom: 1rem;
+        }
+
+        /* Input and Button */
+        input[type="number"] {
+            border: 2px solid #ff66cc;
+            background-color: #0d0d0d;
+            color: #fff;
+            padding: 10px;
+            font-size: 1.25rem;
+            font-family: 'VT323', monospace;
+            text-align: center;
+        }
+
+        button {
+            transition: background-color 0.1s;
+            text-shadow: 0 0 5px #ff66cc;
+        }
+        
+        button:hover {
+            background-color: #ff66cc;
+            color: #000;
+            cursor: pointer;
+        }
+
+        .feedback-correct {
+            color: #ff99e6; /* Brighter pink for success */
+            text-shadow: 0 0 5px #ff99e6;
+        }
+
+        .feedback-incorrect {
+            color: #ff0000;
+            text-shadow: 0 0 5px #ff0000;
+        }
+        /* New class for primary color */
+        .text-neon-pink { color: #ff66cc; } 
+
+    </style>
+</head>
+<body class="selection:bg-pink-700 selection:text-black">
+
+    <div class="terminal-screen">
+        <h1 class="text-neon-pink text-center mb-6">[ SYSTEM ACCESS REQUIRED ]</h1>
+        <div id="content" class="space-y-6">
+            
+            <p id="status" class="text-xl text-purple-400">STATUS: Initializing Protocol...</p>
+            
+            <!-- Puzzle Display Area -->
+            <div id="puzzle-box" class="border border-pink-500 p-6">
+                <p id="level-name" class="text-2xl font-bold mb-3 text-red-400"></p>
+                <p id="puzzle-text" class="text-xl leading-relaxed"></p>
+            </div>
+
+            <!-- Input and Action -->
+            <div id="input-area" class="flex flex-col items-center space-y-4">
+                <label for="answer-input" class="text-xl">__ENTER_SEQUENCE_KEY_VALUE > </label>
+                <input type="number" id="answer-input" class="w-1/2" placeholder="Numerical Input">
+                <button onclick="checkAnswer()" id="submit-button" class="bg-transparent border-2 border-pink-500 text-neon-pink px-8 py-2 text-2xl">
+                    [ SUBMIT ]
+                </button>
+            </div>
+
+            <!-- Feedback -->
+            <div id="feedback" class="text-xl text-center mt-6 h-8"></div>
+        </div>
+    </div>
+
+    <script>
+        // JavaScript Logic
+        
+        const puzzles = [
+            {
+                // TYPE: GameDev / Geometry (Collision Detection)
+                level: 1,
+                name: "LEVEL 1: The Amulet’s Defense (Spatial Geometry)",
+                puzzle: "The 'Amulet of Protection' has a magical spatial box defined by corner coordinates (X=10, Y=5) and (X=20, Y=15). A goblin arrow is shot at coordinates (X=15, Y=12). The arrow has zero size. Does the arrow hit the Amulet? (Answer 1 for YES, 0 for NO).",
+                answer: 1,
+                placeholder: "1 (YES) or 0 (NO)"
+            },
+            {
+                // TYPE: Aptitude / Combined Work Rate (Pipes/Cisterns)
+                level: 2,
+                name: "LEVEL 2: The Well of Eternity (Combined Rate)",
+                puzzle: "The Well of Eternity must be filled. The Spirit of Water fills it in 10 hours. The Spirit of Earth fills it in 15 hours. A hidden Portal of Drainage empties the full well in 30 hours. If all three operate at once, how many hours will it take to fill the well?",
+                answer: 7.5,
+                placeholder: "Hours to Fill (e.g., 7.5)"
+            },
+            {
+                // TYPE: OOP / Inheritance & Overriding
+                level: 3,
+                name: "LEVEL 3: The Scroll Lineage (OOP Inheritance)",
+                puzzle: "The Elder Scroll defines a base 'power' of 10. The Apprentice Scroll **inherits** and overrides this, adding 5 to the base power. The Master Scroll **inherits** from Apprentice and overrides again, multiplying the Apprentice Scroll's total power by 2. What is the Master Scroll's final reported power?",
+                answer: 30,
+                placeholder: "Final Power Value"
+            },
+            {
+                // TYPE: Pattern Recognition / Alternating Rules
+                level: 4,
+                name: "LEVEL 4: The Enchanted Labyrinth (Sequence Rules)",
+                puzzle: "Deep within the Crystal Catacombs, a sealed door bears the rune sequence: 2, 7, 5, 16, 14, 42, ?. To unlock the door, you must discern the next rune value, knowing the pattern shifts between two intertwined rules.",
+                answer: 40,
+                placeholder: "Next Rune Value"
+            },
+            {
+    level: 5,
+    name: "LEVEL 5: The Forbidden Checksum (Low-Level Logic)",
+    puzzle: "The Arcane Seal on the Vault of Whispers requires a key derived from the **active runes** in its binary essence pattern. The seal’s core resonates with the decimal value **42**. To unlock it, you must speak the number of glowing **'1' runes** in its binary form. What is the final key value?",
+    answer: 3,
+    placeholder: "Number of Active Runes"
+}
+        ];
+
+        let currentLevel = 0;
+        const statusElement = document.getElementById('status');
+        const levelNameElement = document.getElementById('level-name');
+        const puzzleTextElement = document.getElementById('puzzle-text');
+        const answerInput = document.getElementById('answer-input');
+        const feedbackElement = document.getElementById('feedback');
+        const submitButton = document.getElementById('submit-button');
+
+        function displayPuzzle() {
+            if (currentLevel < puzzles.length) {
+                const puzzleData = puzzles[currentLevel];
+                statusElement.textContent = `STATUS: Awaiting Key from Level ${currentLevel + 1}/${puzzles.length}`;
+                levelNameElement.textContent = puzzleData.name;
+                puzzleTextElement.textContent = puzzleData.puzzle;
+                answerInput.value = '';
+                answerInput.placeholder = puzzleData.placeholder;
+                feedbackElement.textContent = '';
+                answerInput.focus();
+            } else {
+                // All puzzles completed
+                statusElement.textContent = "SYSTEM ACCESS GRANTED. PROTOCOL COMPLETE.";
+                statusElement.classList.add('text-pink-500');
+                levelNameElement.textContent = ">>> FINAL VERDICT: LOGIC MASTERED <<<";
+                puzzleTextElement.textContent = "You have successfully completed the challenge  ";
+                answerInput.style.display = 'none';
+                submitButton.style.display = 'none';
+            }
+        }
+
+        function checkAnswer() {
+            if (currentLevel >= puzzles.length) return; 
+
+            // Use parseFloat to handle the number input correctly, allowing for decimals like 7.5
+            const userAnswer = parseFloat(answerInput.value.trim()); 
+            const correctAnswer = puzzles[currentLevel].answer;
+
+            // Check if the input is a valid number before comparing
+            if (isNaN(userAnswer)) {
+                 feedbackElement.textContent = "ACCESS DENIED: Please enter a valid numerical key.";
+                 feedbackElement.className = 'feedback-incorrect';
+                 answerInput.focus();
+                 return;
+            }
+
+            // Using a small tolerance for floating point numbers
+            const tolerance = 0.001;
+
+            if (Math.abs(userAnswer - correctAnswer) < tolerance) {
+                feedbackElement.textContent = `ACCESS GRANTED: Key ${correctAnswer} accepted. Level ${currentLevel + 1} Cleared.`;
+                feedbackElement.className = 'feedback-correct';
+                currentLevel++;
+                setTimeout(displayPuzzle, 2500); 
+            } else {
+                feedbackElement.textContent = "ACCESS DENIED: Key Rejected. Re-evaluate logical parameters.";
+                feedbackElement.className = 'feedback-incorrect';
+                answerInput.focus();
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', displayPuzzle);
+    </script>
+
+</body>
+</html>
+    
+  </body>
+  
+</html>
